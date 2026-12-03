@@ -214,8 +214,8 @@ data class Ps3Settings(
     val micDevice1: String = "Default",
     /** SingStar's second singer, the same kind of name; empty for none. */
     val micDevice2: String = "",
-    /** Pin Adreno to max clocks: removes DVFS ramp-up stutter in GPU-bound scenes, costs heat
-     *  and battery. Off by default, matching the Android fork this came from. */
+    /** Legacy persisted field retained for settings-file compatibility. The Mali-focused
+     *  build does not expose or apply Adreno KGSL GPU clock forcing. */
     val gpuTurbo: Boolean = false,
     /** Stops the core writing any log after startup. A real performance lever on games that
      *  log heavily, but it also destroys the only artifact a bug report can carry, so it is
