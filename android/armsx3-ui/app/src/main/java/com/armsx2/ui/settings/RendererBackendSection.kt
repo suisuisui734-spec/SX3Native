@@ -77,10 +77,8 @@ fun RendererBackendSection(state: MutableState<Settings>) {
         }
     }
 
-    // GPU Turbo used to live here, on the reasoning that it belongs with the driver. It does
-    // technically -- it is a KGSL ioctl, not an emulator setting -- but the driver picker sits
-    // inside "Display & Resolution", so the net effect was a power/thermal lever filed under
-    // display options where nobody could find it. It is on the Performance tab now.
+    // Adreno KGSL clock forcing is disabled in this Mali-focused build. Vulkan custom-driver
+    // loading remains available because it also serves supported Mali driver paths.
 
     SettingsDivider()
     // In the XMB: Apply and Restart while a game runs, the only time it does anything.
