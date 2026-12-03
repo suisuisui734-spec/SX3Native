@@ -1354,17 +1354,8 @@ Java_com_armsx3_core_ARMSX3_supportsCustomDriverLoading(JNIEnv *env,
   return access("/dev/kgsl-3d0", F_OK) == 0 || access("/dev/mali0", F_OK) == 0;
 }
 
-// Force the Adreno GPU to its maximum clocks, or release it back to normal scaling.
-//
-// Adreno's DVFS ramps clocks up only after it has already seen load, so a scene that suddenly
-// becomes GPU-bound stutters through the ramp every time it happens. Pinning the clocks removes
-// that at the cost of heat and battery, which is why it is opt-in rather than a default.
-//
-// Nothing here talks to the emulator core: adrenotools is linked into this JNI library, and
-// adrenotools_set_turbo opens /dev/kgsl-3d0 itself and silently does nothing on non-Adreno
-// hardware or if the open fails. So it is safe to call unconditionally, including before the core
-// is loaded. Ported from an earlier Android fork, which ships it default-off; kept default-off here
-// for the same reason.
+// Adreno KGSL clock forcing is intentionally disabled for the Mali-focused build.
+// Keep the JNI symbol below for compatibility with older Kotlin/settings code.
 // Compatibility JNI entry point retained for existing Kotlin callers.
 // GPU clock control is intentionally disabled in the Mali-focused Android build:
 // Adreno KGSL turbo is vendor-specific and can increase heat and power use. Keep
