@@ -1,0 +1,88 @@
+name: Build SX3Native Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "android/**"
+      - "CMakeLists.txt"
+      - "rpcs3/**"
+      - ".github/workflows/build-android-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ARM64 core and Android APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout source and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install pinned Android build tools
+        run: |
+          sdkmanager "ndk;29.0.14206865" "cmake;3.30.5" "platforms;android-37" "build-tools;37.0.0"
+          echo "$ANDROID_HOME/cmake/3.30.5/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_PATH"
+
+      - name: Install native build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build ccache
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/system-images
+          df -h
+
+      - name: Configure ARM64 Android core
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_HOME }}
+          NDK_VERSION: "29.0.14206865"
+          CMAKE_VERSION: "3.30.5"
+          ANDROID_API: "33"
+          BUILD_DIR: ${{ github.workspace }}/build-android
+        run: |
+          bash android/configure.sh -DARMSX3_ARM_MARCH=armv8.1-a
+
+      - name: Build RPCS3 Android core
+        run: |
+          cmake --build build-android --target android/libarmsx3-core.so --parallel 2
+          test -s build-android/android/libarmsx3-core.so
+
+      - name: Stage ARM64 core into Android app
+        run: |
+          mkdir -p android/armsx3-ui/app/src/main/jniLibs/arm64-v8a
+          cp build-android/android/libarmsx3-core.so android/armsx3-ui/app/src/main/jniLibs/arm64-v8a/libarmsx3-core.so
+          ls -lh android/armsx3-ui/app/src/main/jniLibs/arm64-v8a/libarmsx3-core.so
+
+      - name: Build GitHub release APK
+        working-directory: android/armsx3-ui
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --stacktrace :app:assembleGithubRelease
+
+      - name: Verify APK output
+        run: |
+          find android/armsx3-ui/app/build/outputs/apk -type f -name "*.apk" -print -exec ls -lh {} \;
+          test -n "$(find android/armsx3-ui/app/build/outputs/apk -type f -name "*.apk" -print -quit)"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SX3Native-Android-ARM64-APK
+          path: android/armsx3-ui/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          retention-days: 14
