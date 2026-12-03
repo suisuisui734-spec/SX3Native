@@ -1,4 +1,4 @@
-name: Build SX3Native Android APK
+name: Build SX3Native Mali ARM64 APK
 
 on:
   workflow_dispatch:
@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build:
-    name: Build ARM64 core and Android APK
+    name: Build Mali-focused ARM64 core and Android APK
     runs-on: ubuntu-24.04
     timeout-minutes: 360
 
@@ -46,6 +46,11 @@ jobs:
           sudo apt-get install -y ninja-build ccache
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/system-images
           df -h
+
+      - name: Confirm Mali-focused Android target
+        run: |
+          echo "Target: ARM64 Android / Mali-focused configuration"
+          echo "Adreno KGSL GPU turbo is disabled; Mali Vulkan driver loading remains supported."
 
       - name: Configure ARM64 Android core
         env:
@@ -81,7 +86,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SX3Native-Android-ARM64-APK
+          name: SX3Native-Mali-ARM64-APK
           path: android/armsx3-ui/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
           retention-days: 14
