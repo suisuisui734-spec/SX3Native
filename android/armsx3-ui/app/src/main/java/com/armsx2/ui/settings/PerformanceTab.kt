@@ -206,25 +206,6 @@ fun PerformanceTab(state: MutableState<Settings>) {
             )
         }
         SettingsDivider()
-        // ---- GPU Turbo (Adreno) -------------------------------------------------
-        // A KGSL ioctl that pins the GPU to maximum clocks instead of letting DVFS ramp. Lives
-        // here rather than with the driver picker because what it actually trades is heat and
-        // battery for frametime stability -- that is a performance decision, not a display one.
-        SegmentedRow(
-            label = str("renderer.gpuTurbo.label"),
-            options = listOf(str("common.off"), str("common.on")),
-            selectedIndex = if (s.ps3.gpuTurbo) 1 else 0,
-            description = str("renderer.gpuTurbo.description"),
-            onChange = {
-                val on = it == 1
-                apply(s.copy(ps3 = s.ps3.copy(gpuTurbo = on)))
-                // Apply live as well as at the next renderer start, so it is testable without
-                // rebooting the game.
-                runCatching { com.armsx3.core.ARMSX3.instance.setGpuTurbo(on) }
-            },
-            notDefault = s.notDefault { it.ps3.gpuTurbo },
-        )
-        SettingsDivider()
         // ---- Silence all logs ---------------------------------------------------
         // A genuine performance lever, not a debug knob: a few games log thousands of lines a
         // second and every one costs a write. Measured at 5-7 FPS on LittleBigPlanet 2, which
