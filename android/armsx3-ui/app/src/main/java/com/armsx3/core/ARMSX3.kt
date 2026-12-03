@@ -373,9 +373,8 @@ class ARMSX3 {
      *  no trophies. Returns null on a core too old to export it, so callers must treat
      *  the result as nullable despite the declared type. */
     external fun getCurrentTrophyName(): String
-    /** Pin the Adreno GPU to max clocks (no DVFS ramp) or release it. No-ops on non-Adreno.
-     *  Costs heat and battery, so it is opt-in. Safe before the core is loaded -- adrenotools
-     *  is linked into the JNI library, not the core. */
+    /** Legacy JNI compatibility entry point. The Mali-focused build disables Adreno KGSL
+     *  GPU clock forcing; this native method is intentionally a no-op. */
     external fun setGpuTurbo(on: Boolean)
     /** ADPF telemetry: flip-to-flip period, CPU work in that window, and the presenting
      *  thread's OS tid. All return 0 when not yet measured -- treat 0 as "skip". */
