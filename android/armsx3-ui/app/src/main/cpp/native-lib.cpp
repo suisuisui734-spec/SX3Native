@@ -1365,13 +1365,13 @@ Java_com_armsx3_core_ARMSX3_supportsCustomDriverLoading(JNIEnv *env,
 // hardware or if the open fails. So it is safe to call unconditionally, including before the core
 // is loaded. Ported from an earlier Android fork, which ships it default-off; kept default-off here
 // for the same reason.
+// Compatibility JNI entry point retained for existing Kotlin callers.
+// GPU clock control is intentionally disabled in the Mali-focused Android build:
+// Adreno KGSL turbo is vendor-specific and can increase heat and power use. Keep
+// this symbol as a no-op so existing callers remain link-compatible.
 extern "C" JNIEXPORT void JNICALL
-Java_com_armsx3_core_ARMSX3_setGpuTurbo(JNIEnv *, jobject, jboolean on) {
-#if defined(__aarch64__)
-  adrenotools_set_turbo(on == JNI_TRUE);
-#else
-  (void) on;
-#endif
+Java_com_armsx3_core_ARMSX3_setGpuTurbo(JNIEnv *, jobject, jboolean) {
+  // Intentionally unsupported in the Mali-focused build.
 }
 
 extern "C" JNIEXPORT jstring JNICALL
