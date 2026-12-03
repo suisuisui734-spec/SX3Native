@@ -1,6 +1,5 @@
 package com.armsx2.ui.settings
 
-import com.armsx3.core.ARMSX3
 import com.armsx2.cache.clearRecompilerCache
 import com.armsx2.cache.formatBytes
 import com.armsx2.cache.recompilerCacheRoot
